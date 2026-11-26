@@ -7,7 +7,7 @@ SMTP email-sending implementations behind a single shared contract, `ISmtpMailSe
 - **NuGet package id / assembly name:** `Lightsoft.SmtpMail` (no explicit `PackageId`, so it defaults to `AssemblyName`)
 - **Root namespace:** `Light.Smtp` — the interface, both senders, and the options classes all live directly under `Light.Smtp` (source files sit under `Smtp/`); DI extensions live under `Light.Extensions.DependencyInjection`
 - **Target framework:** netstandard2.1
-- **Dependencies:** `MailKit` (4.18.0), `MimeKit` (4.18.0), `Microsoft.Extensions.DependencyInjection.Abstractions`. No project references — the package no longer depends on a shared `Mail.Contracts` DTO project; `ISmtpMailSender.SendAsync` takes plain primitive parameters directly.
+- **Dependencies:** `MailKit` (5.0.0), `MimeKit` (5.0.0), `Microsoft.Extensions.DependencyInjection.Abstractions`. No project references — the package no longer depends on a shared `Mail.Contracts` DTO project; `ISmtpMailSender.SendAsync` takes plain primitive parameters directly.
 
 ## What's in this package
 
@@ -144,6 +144,11 @@ await smtpClient.SendAsync(
 ---
 
 ## Breaking / behavior changes
+
+### .NET 11 upgrade
+
+- `MailKit` and `MimeKit` moved from 4.x to **5.0.0**, a major release. `ISmtpMailSender` is unchanged, and MailKit still throws by default when the server rejects a recipient. Applications that also call MailKit directly should read the [MailKit porting guide](https://github.com/jstedfast/MailKit/blob/master/PortingGuide.md) (for example, `SendAsync` now returns a `SendResult`).
+- The package requires `Microsoft.Extensions.DependencyInjection.Abstractions` 11.0.0 or later.
 
 ### Unreleased
 

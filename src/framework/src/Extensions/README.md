@@ -2,7 +2,7 @@
 
 # Lightsoft.Extensions
 
-`Light.Extensions` namespace. Targets **netstandard2.1** (unlike the rest of the `Framework` solution, which targets `net10.0`) — this is intentional, to keep the package usable by older/broader .NET runtimes. It has no `ProjectReference`s to other projects in this repo; its only package dependency is `System.ComponentModel.Annotations` (see `Extensions.csproj`).
+`Light.Extensions` namespace. Targets **netstandard2.1** (unlike the rest of the `Framework` solution, which targets `net11.0`) — this is intentional, to keep the package usable by older/broader .NET runtimes. It has no `ProjectReference`s to other projects in this repo; its only package dependency is `System.ComponentModel.Annotations` (see `Extensions.csproj`).
 
 A grab-bag of static helper/extension classes for common data-shaping tasks: argument guards, date/time helpers, random generation, string/number conversion, reflection-based object helpers, and small utilities for streams, XML, query strings, and enums. JSON helpers (`JsonHelper`, the Unix-timestamp converters/attributes) are **not** in this package — they live in `Lightsoft.SharedKernel` (same `Light.Extensions.Json` namespace; see the [SharedKernel README](../SharedKernel/README.md)).
 

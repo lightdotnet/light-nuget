@@ -6,8 +6,8 @@ Pluggable Active Directory / LDAP authentication and user-lookup services, expos
 
 - **NuGet package id / assembly name:** `Lightsoft.ActiveDirectory` (no explicit `PackageId`, so it defaults to `AssemblyName`)
 - **Root namespace:** `Light.ActiveDirectory` — types live under `Light.ActiveDirectory`, `Light.ActiveDirectory.Interfaces`, `Light.ActiveDirectory.Dtos`, `Light.ActiveDirectory.Services`, and the registration helpers live under `Light.Extensions.DependencyInjection`
-- **Target framework:** net10.0
-- **Dependencies:** `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Options`, `Novell.Directory.Ldap.NETStandard`, `System.DirectoryServices.AccountManagement`. No `ProjectReference`s — this is a leaf project. (Despite referencing `Microsoft.Extensions.Options`, no type in this package uses `IOptions<T>` — see [Notes](#notes).)
+- **Target framework:** net11.0
+- **Dependencies:** `Novell.Directory.Ldap.NETStandard`, `System.DirectoryServices.AccountManagement`. The `Microsoft.Extensions.DependencyInjection.Abstractions` and `Microsoft.Extensions.Options` assemblies are part of the .NET 11 shared framework, so they are not referenced as packages. No `ProjectReference`s — this is a leaf project.
 
 ## What's in this package
 

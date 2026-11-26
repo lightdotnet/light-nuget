@@ -6,7 +6,7 @@ Permission-based authorization building blocks for ASP.NET Core. The package let
 
 - **NuGet package id / assembly name:** `Lightsoft.AspNetCore.Authorization` (no explicit `PackageId`, so it defaults to `AssemblyName`)
 - **Root namespace:** `Light` — types live under `Light.AspNetCore.Authorization` and `Light.Extensions.DependencyInjection`
-- **Target framework:** net10.0
+- **Target framework:** net11.0
 - **Dependencies:** `Microsoft.AspNetCore.Authorization` only. No `ProjectReference`s — this is a leaf project in the `Framework` solution.
 
 ## What's in this package

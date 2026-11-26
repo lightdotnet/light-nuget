@@ -2,9 +2,9 @@
 
 # UnitTests
 
-NUnit test project for the `Plugins` solution (`src/plugins`). Targets **net10.0** (see `TargetFramework` in `UnitTests.csproj`; a stale `obj/Debug/net9.0` build output folder exists on disk but is not what the project currently targets).
+NUnit test project for the `Plugins` solution (`src/plugins`). Targets **net11.0** (see `TargetFramework` in `UnitTests.csproj`).
 
-Uses `NUnit` 4.6.1 + `NUnit3TestAdapter` 6.2.0 + `Microsoft.NET.Test.Sdk` 18.6.0, with `NUnit.Analyzers` and `coverlet.collector` for coverage collection. `GlobalUsings.cs` globally imports `NUnit.Framework`.
+Uses `NUnit` 5.0.0 + `NUnit3TestAdapter` 6.3.1 + `Microsoft.NET.Test.Sdk` 18.12.0, with `NUnit.Analyzers` and `coverlet.collector` for coverage collection. `GlobalUsings.cs` globally imports `NUnit.Framework`.
 
 ## What's referenced
 

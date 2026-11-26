@@ -7,7 +7,7 @@ Thin wrapper around the Microsoft Graph SDK for sending mail and reading Teams c
 - **NuGet package id / assembly name:** `Lightsoft.Graph` (`AssemblyName` is explicitly set; no `PackageId`, so it defaults to `AssemblyName`)
 - **Root namespace:** the public contracts (`IGraphMailService`, `IGraphTeams`) live under `Light.Graph`; the implementations (`GraphMailService`, `GraphTeamsService`, `GraphOptions`) live under `Light.Infrastructure`; DI registration lives under `Light.Extensions.DependencyInjection`
 - **Target framework:** netstandard2.1
-- **Dependencies:** `Azure.Identity` (`1.*`), `Microsoft.Graph` (`6.*`). No project references — the package no longer depends on a shared `Mail.Contracts` DTO project; `IGraphMailService.SendAsync` takes plain primitive parameters directly.
+- **Dependencies:** `Azure.Identity` (`1.*`), `Microsoft.Graph` (`6.11.1`). No project references — the package no longer depends on a shared `Mail.Contracts` DTO project; `IGraphMailService.SendAsync` takes plain primitive parameters directly.
 
 ## What's in this package
 
@@ -108,6 +108,10 @@ public class TeamsController(IGraphTeams graphTeams) : ControllerBase
 ---
 
 ## Breaking / behavior changes
+
+### .NET 11 upgrade
+
+- `Microsoft.Graph` moved to **6.11.1**.
 
 ### Unreleased
 
