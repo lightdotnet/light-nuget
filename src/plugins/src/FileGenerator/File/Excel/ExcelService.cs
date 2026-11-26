@@ -11,6 +11,34 @@ namespace Light.File.Excel
 {
     public class ExcelService : IExcelService
     {
+        // Data rows per sheet; kept below Excel's 1,048,576-row limit (header row included).
+        private const int MaxDataRows = 1_000_000;
+
+        // Rows beyond the sheet limit continue in extra sheets ("name (2)", ...) instead of failing with
+        // "Data would write out of the sheet."
+        private static void WriteChunked<T>(XLWorkbook wb, string name, IEnumerable<T> items)
+        {
+            var part = 0;
+            var buffer = new List<T>();
+            foreach (var item in items)
+            {
+                buffer.Add(item);
+                if (buffer.Count < MaxDataRows) continue;
+                NewSheet(wb, name, part++).FirstCell().InsertTable(buffer, true);
+                buffer = new List<T>();
+            }
+
+            if (buffer.Count > 0 || part == 0)
+                NewSheet(wb, name, part).FirstCell().InsertTable(buffer, true);
+        }
+
+        private static IXLWorksheet NewSheet(XLWorkbook wb, string name, int part)
+        {
+            if (part == 0) return wb.Worksheets.Add(name);
+            var suffix = $" ({part + 1})";
+            return wb.Worksheets.Add((name.Length + suffix.Length > 31 ? name.Substring(0, 31 - suffix.Length) : name) + suffix);
+        }
+
         public Stream Export(params (object Data, string? SheetName)[] sheets)
         {
             using var wb = new XLWorkbook();
@@ -19,11 +47,23 @@ namespace Light.File.Excel
             {
                 var (data, sheetName) = sheets[i];
 
-                var ws = wb.Worksheets.Add(sheetName ?? $"sheet{i + 1}");
+                var name = sheetName ?? $"sheet{i + 1}";
 
-                if (data is DataTable dt)
+                if (data is DataTable dt && dt.Rows.Count <= MaxDataRows)
                 {
-                    ws.FirstCell().InsertTable(dt, true);
+                    // fits in one sheet: insert as is, without copying the table
+                    NewSheet(wb, name, 0).FirstCell().InsertTable(dt, true);
+                }
+                else if (data is DataTable largeTable)
+                {
+                    var part = 0;
+                    for (var skip = 0; skip < largeTable.Rows.Count; skip += MaxDataRows)
+                    {
+                        var chunk = largeTable.Clone();
+                        for (var r = skip; r < Math.Min(skip + MaxDataRows, largeTable.Rows.Count); r++)
+                            chunk.ImportRow(largeTable.Rows[r]);
+                        NewSheet(wb, name, part++).FirstCell().InsertTable(chunk, true);
+                    }
                 }
                 else
                 {
@@ -32,7 +72,7 @@ namespace Light.File.Excel
                         ? data
                         : new object[] { data };
 
-                    ws.FirstCell().InsertTable((dynamic)enumerable, true);
+                    WriteChunked(wb, name, (dynamic)enumerable);
                 }
             }
 

@@ -4,7 +4,7 @@ description: "Setup .NET"
 inputs:
   dotnet-version:
     type: string
-    default: '10.x'   # ✅ default value
+    default: '11.x'   # ✅ default value
     required: false
   
 runs:

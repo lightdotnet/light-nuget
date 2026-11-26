@@ -1,12 +1,9 @@
 <Project>
-  <ItemGroup Condition="'$(ExcludeSourceLink)' != 'true'">
-	  <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.*" PrivateAssets="All" />
-  </ItemGroup>
   <ItemGroup>
 	  <None Include="..\..\..\..\icon.png" Pack="true" Visible="false" PackagePath="\" />
   </ItemGroup>
   <PropertyGroup>
-    <AspnetVersion>10.*</AspnetVersion>
+    <AspnetVersion>11.*</AspnetVersion>
     <BaseNamespace>Light</BaseNamespace>
     <OrgName>Lightsoft</OrgName>
     <NugetVersion>2.0.2</NugetVersion>

@@ -1,9 +1,9 @@
 <Project>
   <PropertyGroup>
-	<AspnetVersion>10.*</AspnetVersion>
+	<AspnetVersion>11.*</AspnetVersion>
 	<BaseNamespace>Light</BaseNamespace>
 	<OrgName>Lightsoft</OrgName>
-	<NugetVersion>2.0.2</NugetVersion>
+	<NugetVersion>2.1.0-preview.1</NugetVersion>
 	<AuthorizationVersion>$(NugetVersion)</AuthorizationVersion>
 	<CachingVersion>$(NugetVersion)</CachingVersion>
 	<EntityFrameworkCoreVersion>$(NugetVersion)</EntityFrameworkCoreVersion>
@@ -15,13 +15,10 @@
 	<WebHostVersion>$(NugetVersion)</WebHostVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == ''">
-	<TargetFramework>net10.0</TargetFramework>
+	<TargetFramework>net11.0</TargetFramework>
 	<ImplicitUsings>enable</ImplicitUsings>
 	<Nullable>enable</Nullable>
   </PropertyGroup>
-  <ItemGroup Condition="'$(ExcludeSourceLink)' != 'true'">
-	<PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.*" PrivateAssets="All" />
-  </ItemGroup>
   <ItemGroup>
 	<None Include="..\..\..\..\icon.png" Pack="true" Visible="false" PackagePath="\" />
   </ItemGroup>
