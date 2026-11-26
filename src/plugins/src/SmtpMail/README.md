@@ -145,13 +145,13 @@ await smtpClient.SendAsync(
 
 ## Breaking / behavior changes
 
-### .NET 11 upgrade
+### 2.1.0-preview.1
 
 - The package no longer references the `MimeKit` meta package, so it no longer brings in `MimeKit.Cryptography` (S/MIME, PGP) or `BouncyCastle.Cryptography`. Applications that relied on getting these through this package must reference `MimeKit` (or `MimeKit.Cryptography`) directly.
 - `MailKit` and `MimeKit` moved from 4.x to **5.0.0**, a major release. `ISmtpMailSender` is unchanged, and MailKit still throws by default when the server rejects a recipient. Applications that also call MailKit directly should read the [MailKit porting guide](https://github.com/jstedfast/MailKit/blob/master/PortingGuide.md) (for example, `SendAsync` now returns a `SendResult`).
 - The package requires `Microsoft.Extensions.DependencyInjection.Abstractions` 11.0.0 or later.
 
-### Unreleased
+### 2.0.2
 
 - **Startup validation:** `AddSmtpMail`/`AddSmtpMailKit` throw `ArgumentNullException` for a null options callback and `ArgumentException` at registration when `Host` is empty or `Port` is outside 1-65535 (previously the failure surfaced on the first send).
 - `SmtpMailKitSender` TLS mapping changed: `UseSsl = true` now means `SslOnConnect` only on port 465 and `StartTls` (TLS required) on any other port (previously `SslOnConnect` on every port); `UseSsl = false` stays `StartTlsWhenAvailable`. The new `SecureSocketOptions` option (sender and `SmtpMailKitOptions`) overrides the mapping.

@@ -144,11 +144,11 @@ services.AddTransient<ICsvService>(_ => new CsvService { InjectionOptions = Inje
 
 ## Breaking / behavior changes
 
-### .NET 11 upgrade
+### 2.1.0-preview.1
 
 - `Export` splits data above 1,000,000 rows into additional sheets instead of failing with "Data would write out of the sheet."
 
-### Unreleased
+### 2.0.2
 
 General:
 

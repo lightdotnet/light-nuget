@@ -105,11 +105,11 @@ This is exactly how the sample `WebApi` project wires it up (`src/plugins/sample
 
 ## Breaking / behavior changes
 
-### .NET 11 upgrade
+### 2.1.0-preview.1
 
 - `Serilog.AspNetCore` moved from 10.0.0 to **11.0.0**.
 
-### Unreleased
+### 2.0.2
 
 - **Daily data streams by event date:** the Elasticsearch sink writes each event to the data stream `{serviceName}-{environment}-{yyyy-MM-dd}-generic-default` for the event's own UTC date (previously one data stream dated at app start, so a long-running process stayed on its start date). Service and environment are lower-cased (invariant) and forbidden index characters become `_`.
 - The index date is always Gregorian `yyyy-MM-dd` (invariant culture), whatever the process culture (a th-TH/fa-IR/ar-SA host previously got a Buddhist/Persian/Hijri date).

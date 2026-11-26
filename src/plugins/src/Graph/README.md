@@ -109,11 +109,11 @@ public class TeamsController(IGraphTeams graphTeams) : ControllerBase
 
 ## Breaking / behavior changes
 
-### .NET 11 upgrade
+### 2.1.0-preview.1
 
 - `Microsoft.Graph` moved to **6.11.1**.
 
-### Unreleased
+### 2.0.2
 
 - **Startup validation:** `AddMicrosoftGraph` throws `ArgumentException` at registration when `TenantId`, `ClientId` or `ClientSecret` is missing (previously the failure surfaced on the first Graph call).
 - `GraphServiceClient` is registered with `TryAddSingleton`: a client registered by the consumer **before** `AddMicrosoftGraph` is now kept instead of being overridden.
