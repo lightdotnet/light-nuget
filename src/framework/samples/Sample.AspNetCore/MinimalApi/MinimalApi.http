@@ -1,0 +1,28 @@
+@host = http://localhost:5167
+
+### Result<List<ProductDto>>
+GET {{host}}/api/minimal/products
+
+### Result<ProductDto>
+GET {{host}}/api/minimal/products/1
+
+### 404 from NotFoundException
+GET {{host}}/api/minimal/products/99
+
+### 400 from validation of a query parameter
+GET {{host}}/api/minimal/products/page?size=500
+
+### Create
+POST {{host}}/api/minimal/products
+Content-Type: application/json
+
+{ "name": "Mouse", "status": "Active", "tags": [ { "value": "usb" } ] }
+
+### 400 from validation of the body
+POST {{host}}/api/minimal/products
+Content-Type: application/json
+
+{ "name": "a", "tags": [ { "value": "" } ] }
+
+### 404 from a failed Result (when the product doesn't exist)
+DELETE {{host}}/api/minimal/products/99
