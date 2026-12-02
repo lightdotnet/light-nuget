@@ -105,7 +105,7 @@ This is exactly how the sample `WebApi` project wires it up (`src/plugins/sample
 
 ## Breaking / behavior changes
 
-### 2.1.0-preview.1
+### 2.1.0
 
 - `Serilog.AspNetCore` moved from 10.0.0 to **11.0.0**.
 

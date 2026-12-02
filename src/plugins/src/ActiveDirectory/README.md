@@ -173,7 +173,7 @@ Because everything is behind `IActiveDirectoryService`, controllers/services nev
 
 ## Breaking / behavior changes
 
-### 2.1.0-preview.1
+### 2.1.0
 
 - The target framework moved from `net10.0` to **`net11.0`**; applications on .NET 10 or earlier cannot use this version.
 - The explicit `Microsoft.Extensions.DependencyInjection.Abstractions` and `Microsoft.Extensions.Options` package references were removed, because the .NET 11 shared framework includes them.

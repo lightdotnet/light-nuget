@@ -50,7 +50,6 @@
   - `Framework.slnx`: one project per package — `Specification.Tests`, `EntityFrameworkCore.Tests` (also references `Specification.Tests`), `Caching.Tests`, `WebHost.Tests`; plus `UnitTests` covering `Extensions` and `SharedKernel` (folders `ExtensionsTests/`, `DomainTests/`). No test project for `Authorization`, `Modularity` or `Swagger`.
   - `Plugins.slnx`: a single `UnitTests` project referencing all five plugin packages, one folder per package (`ActiveDirectoryTests/`, `FileGeneratorTests/`, `GraphTests/`, `SerilogTests/`, `SmtpMailTests/`).
   - `EventBus.slnx`: `EventBus.Tests` (references both EventBus packages).
-  - `BlazorComponents.slnx`: no test project.
 - **Integration-test gating**: tests that need external systems are marked `[Category("Integration")]` and call `Assert.Ignore(...)` in `[SetUp]` unless env vars are set — `SmtpMailTests` requires `SMTP_PUBLIC_TEST=1`; `SmtpMailKitTests` requires `SMTP_TEST_USERNAME` and `SMTP_TEST_PASSWORD` (optional `SMTP_TEST_HOST`, default `smtp.ethereal.email`). Windows-only `ActiveDirectoryService` tests are ignored on non-Windows. No other env-var-gated tests were found (RabbitMQ/Elasticsearch/Graph tests run without a live service).
 
 ## EF Core Conventions
@@ -71,11 +70,10 @@
 ## Versioning & Release
 
 - **Package versioning scheme** (per solution):
-  - `Framework` and `Plugins`: a single `<NugetVersion>` in `src/framework/Directory.Build.props` / `src/plugins/Directory.Build.props` (currently `2.1.0-preview.1` in both). Each package has its own alias property defaulting to it (e.g. `<CachingVersion>$(NugetVersion)</CachingVersion>`, `<SerilogVersion>$(NugetVersion)</SerilogVersion>`), and each `.csproj` sets `<Version>$(<Package>Version)</Version>` — so all packages of a solution share one version unless an alias is overridden.
-  - `EventBus`: no version in `Directory.Build.props`; `<Version>` is set directly in each `.csproj` (`EventBus.csproj` and `EventBus.MassTransit.RabbitMQ.csproj`, currently `1.0.0-preview.1`).
-  - `BlazorComponents`: `<Version>` is set directly in each `.csproj` (independent values).
+  - `Framework` and `Plugins`: a single `<NugetVersion>` in `src/framework/Directory.Build.props` / `src/plugins/Directory.Build.props` (currently `2.1.0` in both). Each package has its own alias property defaulting to it (e.g. `<CachingVersion>$(NugetVersion)</CachingVersion>`, `<SerilogVersion>$(NugetVersion)</SerilogVersion>`), and each `.csproj` sets `<Version>$(<Package>Version)</Version>` — so all packages of a solution share one version unless an alias is overridden.
+  - `EventBus`: no version in `Directory.Build.props`; `<Version>` is set directly in each `.csproj` (`EventBus.csproj` and `EventBus.MassTransit.RabbitMQ.csproj`, currently `1.0.0`).
   - Package id = `AssemblyName` (`$(OrgName).<Name>` / `Lightsoft.*`; no explicit `PackageId`); all packable projects set `GeneratePackageOnBuild=True`.
-- **Changelog convention**: no CHANGELOG file and no populated `<PackageReleaseNotes>` (empty where present). Breaking/behavior changes are recorded in each package's README under a `## Breaking / behavior changes` → `### Unreleased` section, renamed to the version on release (latest entry is `### 1.0.0-preview.1` in `src/eventbus/README.md` and `### 2.1.0-preview.1` in the five plugin READMEs; there is currently no `Unreleased` section). Framework package READMEs record such changes inline in their "Notes" sections (e.g. "Behavior change (...)" bullets in the WebHost README) rather than in an `Unreleased` section.
+- **Changelog convention**: no CHANGELOG file and no populated `<PackageReleaseNotes>` (empty where present). Breaking/behavior changes are recorded in each package's README under a `## Breaking / behavior changes` → `### Unreleased` section, renamed to the version on release (latest entry is `### 1.0.0` in `src/eventbus/README.md` and `### 2.1.0` in the five plugin READMEs; there is currently no `Unreleased` section). Framework package READMEs record such changes inline in their "Notes" sections (e.g. "Behavior change (...)" bullets in the WebHost README) rather than in an `Unreleased` section.
 
 ---
 _Last updated: 2026-11-26 — only "Testing Conventions" and "Versioning & Release" populated (verified against code); all other sections still unpopulated._

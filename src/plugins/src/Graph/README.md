@@ -109,7 +109,7 @@ public class TeamsController(IGraphTeams graphTeams) : ControllerBase
 
 ## Breaking / behavior changes
 
-### 2.1.0-preview.1
+### 2.1.0
 
 - `Microsoft.Graph` moved to **6.11.1**.
 

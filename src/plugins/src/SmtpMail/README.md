@@ -145,7 +145,7 @@ await smtpClient.SendAsync(
 
 ## Breaking / behavior changes
 
-### 2.1.0-preview.1
+### 2.1.0
 
 - The package no longer references the `MimeKit` meta package, so it no longer brings in `MimeKit.Cryptography` (S/MIME, PGP) or `BouncyCastle.Cryptography`. Applications that relied on getting these through this package must reference `MimeKit` (or `MimeKit.Cryptography`) directly.
 - `MailKit` and `MimeKit` moved from 4.x to **5.0.0**, a major release. `ISmtpMailSender` is unchanged, and MailKit still throws by default when the server rejects a recipient. Applications that also call MailKit directly should read the [MailKit porting guide](https://github.com/jstedfast/MailKit/blob/master/PortingGuide.md) (for example, `SendAsync` now returns a `SendResult`).

@@ -314,7 +314,7 @@ app.MapGet("/changed", async (Color oldColor, Color newColor, IEventBus eventBus
 
 ## Breaking / behavior changes
 
-### 1.0.0-preview.1
+### 1.0.0
 
 - Released alongside the .NET 11 upgrade. Library source and target frameworks (`netstandard2.0` / `netstandard2.1`) are unchanged, and `MassTransit.RabbitMQ` stays on `8.*`. The samples and tests now target `net11.0`.
 

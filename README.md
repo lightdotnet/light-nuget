@@ -50,6 +50,3 @@ Source Link is provided by the .NET SDK, so no `Microsoft.SourceLink.*` package 
 - [Lightsoft.Serilog](src/plugins/src/Serilog/README.md) — Serilog wiring for ASP.NET Core Generic Host apps (console/file/Elasticsearch sinks, enrichers)
 - [Lightsoft.SmtpMail](src/plugins/src/SmtpMail/README.md) — SMTP email senders (`SmtpClient` + MailKit) behind a shared `ISmtpMailSender` contract
 
-### Blazor
-
-- [Blazor Extra Components](src/blazor/README.md) — Reusable Blazor components (early stage)
