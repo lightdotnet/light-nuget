@@ -12,7 +12,6 @@ on:
           - all
           - core
           - aspnetcore
-          - blazor
           - efcore
           - eventbus
           - plugins
@@ -47,15 +46,6 @@ jobs:
                 "src/Modularity/Modularity.csproj",
                 "src/Swagger/Swagger.csproj",
                 "src/WebHost/WebHost.csproj"
-              ]
-
-          - group: blazor
-            working-dir: ./src/blazor
-            projects: |
-              [
-                "src/Blazor/Blazor.csproj",
-                "src/Blazor.MudBlazor.Extra/Blazor.MudBlazor.Extra.csproj",
-                "src/Blazor.FluentBlazor.Extra/Blazor.FluentBlazor.Extra.csproj"
               ]
 
           - group: efcore

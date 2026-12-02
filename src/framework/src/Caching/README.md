@@ -6,7 +6,7 @@ Cache abstraction and provider implementations for services that need a swappabl
 
 - **NuGet package id / assembly name:** `Lightsoft.Caching` (no explicit `PackageId`, so it defaults to `AssemblyName`)
 - **Root namespace:** `Light` (bare — `RootNamespace` is `$(BaseNamespace)`, not `$(BaseNamespace).Caching`). Types live under `Light.Extensions.Caching`, `Light.Infrastructure`, `Light.Exceptions`, `Light.Extensions`, and `Light.Extensions.DependencyInjection` — **these are shared with other framework packages** (see the "Namespace layout" note below).
-- **Target framework:** net10.0
+- **Target framework:** net11.0
 - **Dependencies:** `Microsoft.Extensions.Caching.Memory` and `Microsoft.Extensions.Caching.StackExchangeRedis` (both versioned via the shared `$(AspnetVersion)` MSBuild property). No `ProjectReference`s — this is a leaf project.
 
 ## What's in this package

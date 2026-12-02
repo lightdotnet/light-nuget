@@ -54,6 +54,11 @@ try
         .AddInvalidModelStateHandler()
         .AddDefaultJsonOptions();
 
+    // Minimal APIs: same JSON settings and validation response as controllers
+    builder.Services.AddDefaultHttpJsonOptions();
+    builder.Services.AddValidation();
+    builder.Services.AddMinimalApiValidationHandler();
+
     builder.Services.AddApiVersion(1, 0, true);
     builder.Services.AddSwagger(builder.Configuration);
 
@@ -93,6 +98,8 @@ try
     app.UseModules([executingAssembly]);
 
     app.MapControllers();
+
+    app.MapModuleEndpoints([executingAssembly]);
 
     app.MapHealthChecksEndpoint();
 

@@ -122,10 +122,10 @@ public class ConsumerTests
     }
 
     [Test]
-    public void EventBus_Publish_ThrowsForNullMessage()
+    public async Task EventBus_Publish_ThrowsForNullMessage()
     {
         var eventBus = new RabbitMQEventBus(null!, NullLogger<RabbitMQEventBus>.Instance);
 
-        Assert.ThrowsAsync<ArgumentNullException>(() => eventBus.Publish<TestEvent>(null!));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => eventBus.Publish<TestEvent>(null!));
     }
 }

@@ -4,7 +4,7 @@
 
 A runnable ASP.NET Core Web API sample under `src/plugins/samples/WebApi`. It is **not** a NuGet package — it exists to exercise every library in the `Plugins` solution (`src/plugins`) from real `Program.cs` startup code and real controllers, so a developer can see each package wired up and called in context.
 
-`WebApi.csproj` (`net10.0`) has a `ProjectReference` to all five libraries in `src/plugins/src`:
+`WebApi.csproj` (`net11.0`) has a `ProjectReference` to all five libraries in `src/plugins/src`:
 
 | Library | Used by |
 |---|---|

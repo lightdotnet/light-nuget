@@ -1,14 +1,12 @@
 ﻿using Light.AspNetCore.Mvc;
 using Light.Contracts;
+using Light.Extensions;
 using Light.Extensions.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Net.Mime;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
 
 namespace Light.Extensions.DependencyInjection;
 
@@ -49,18 +47,8 @@ public static class MvcBuilderExtensions
     /// </summary>
     public static IMvcBuilder AddDefaultJsonOptions(this IMvcBuilder builder)
     {
-        return builder.AddJsonOptions(options =>
-        {
-            options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
-            options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-            options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
-            options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-
-            // base-class properties first, via contract metadata (keeps [JsonIgnore], [JsonPropertyName], ...)
-            options.JsonSerializerOptions.TypeInfoResolver =
-                (options.JsonSerializerOptions.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver())
-                .WithAddedModifier(JsonPropertyOrderModifiers.BaseFirst);
-        });
+        return builder.AddJsonOptions(
+            options => DefaultJsonSerializerSettings.Apply(options.JsonSerializerOptions));
     }
 
     /// <summary>
@@ -74,20 +62,12 @@ public static class MvcBuilderExtensions
             options.InvalidModelStateResponseFactory = context =>
             {
                 var errors = context.ModelState
-                    .ToDictionary(k => k.Key, v => v.Value!.Errors.Select(s => s.ErrorMessage))
-                    .Select(s =>
-                    {
-                        // convert error from dictionary to model_prop: error1,error2,...
-                        var modelState = $"{s.Key}: {string.Join(",", s.Value)}";
-
-                        return modelState;
-                    });
+                    .ToDictionary(k => k.Key, v => v.Value!.Errors.Select(s => s.ErrorMessage));
 
                 var apiError = new Result
                 {
                     Code = ResultCode.BadRequest,
-                    // convert errors to Model_Erorr1|Model_Error2|....
-                    Message = string.Join("|", errors)
+                    Message = ValidationErrorMessage.Format(errors)
                 };
 
                 var result = new ObjectResult(apiError)

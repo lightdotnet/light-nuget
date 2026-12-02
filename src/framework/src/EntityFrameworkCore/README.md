@@ -2,7 +2,7 @@
 
 # Lightsoft.EntityFrameworkCore
 
-Root namespace: `Light` · Package/assembly: `Lightsoft.EntityFrameworkCore` · Target: `net10.0`
+Root namespace: `Light` · Package/assembly: `Lightsoft.EntityFrameworkCore` · Target: `net11.0`
 
 EF Core implementations of the [Lightsoft.Specification](../Specification/README.md) package's
 `IRepository<T>` / `IUnitOfWork` interfaces, plus a set of EF Core–specific extensions: applying
@@ -164,7 +164,7 @@ var count = await dbContext.Products.CountWithNoLockAsync();
 > `ReadUncommitted` only affects connections opened *after* the scope begins — if the `DbContext`'s connection is
 > already open, the isolation level silently does not apply. If a second physical connection gets enlisted while
 > the scope is active, `TransactionScope` will attempt to promote to a distributed transaction coordinated by
-> MSDTC, which is Windows-only and will fail on Linux (a common `net10.0` container target) — avoid nesting NOLOCK
+> MSDTC, which is Windows-only and will fail on Linux (a common `net11.0` container target) — avoid nesting NOLOCK
 > calls or other database calls inside the same scope.
 
 ### Dapper Extensions

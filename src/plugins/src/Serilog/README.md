@@ -98,14 +98,18 @@ This is exactly how the sample `WebApi` project wires it up (`src/plugins/sample
 - Index template: the sink installs `{serviceName}-{environment}-template-generic-default-{ecsVersion}` (with `data_stream`) at the stock ECS priority **+1**. The previous sink left one data-stream template per start date (`{service}-{env}-{date}-generic-*`) at the stock priority, and Elasticsearch rejects a new template that overlaps one of those at equal priority. The template must keep `data_stream`: Elasticsearch also rejects (400) a higher-priority template without it, because existing data streams would "no longer match a data stream template". The old templates can be deleted once no longer needed. No ILM or retention policy is set; delete old daily indices yourself or attach an ILM policy to the template.
 - `BootstrapMethod.Failure` is still used: if Elasticsearch is unreachable or rejects the templates at startup, the sink constructor throws and the application fails to start, as before. The safe alternative is `BootstrapMethod.Silent`, which attempts the bootstrap and ignores failures. It was not switched, to keep the old semantics.
 - `Serilogger` is a `public class`, not `public static class`, even though both its members are `static`; it can technically be instantiated, though there's no reason to (making it `static` would be a breaking change).
-- The package targets `netstandard2.1` but references `Serilog.AspNetCore` 10.x, which on that TFM pulls in the legacy ASP.NET Core 2.x abstractions packages; consumers on modern .NET get the framework versions instead.
+- The package targets `netstandard2.1` but references `Serilog.AspNetCore` 11.x, which on that TFM pulls in the legacy ASP.NET Core 2.x abstractions packages; consumers on modern .NET get the framework versions instead.
 - `logger.json` in this project is a reference/sample file only — it is not loaded by any code here and is not packaged into consuming projects.
 
 ---
 
 ## Breaking / behavior changes
 
-### Unreleased
+### 2.1.0
+
+- `Serilog.AspNetCore` moved from 10.0.0 to **11.0.0**.
+
+### 2.0.2
 
 - **Daily data streams by event date:** the Elasticsearch sink writes each event to the data stream `{serviceName}-{environment}-{yyyy-MM-dd}-generic-default` for the event's own UTC date (previously one data stream dated at app start, so a long-running process stayed on its start date). Service and environment are lower-cased (invariant) and forbidden index characters become `_`.
 - The index date is always Gregorian `yyyy-MM-dd` (invariant culture), whatever the process culture (a th-TH/fa-IR/ar-SA host previously got a Buddhist/Persian/Hijri date).

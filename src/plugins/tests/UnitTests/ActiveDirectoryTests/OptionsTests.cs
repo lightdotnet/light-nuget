@@ -53,6 +53,8 @@ public class LdapFilterEscapeTests
     [TestCase("a\0b", @"a\00b")]
     public void EscapeLdapFilterValue_EscapesSpecialCharacters(string input, string expected)
     {
+#pragma warning disable CA1416 // pure string helper on a Windows-only class, safe to test on any OS
         Light.ActiveDirectory.Services.LDAPService.EscapeLdapFilterValue(input).ShouldBe(expected);
+#pragma warning restore CA1416
     }
 }

@@ -7,7 +7,7 @@ SMTP email-sending implementations behind a single shared contract, `ISmtpMailSe
 - **NuGet package id / assembly name:** `Lightsoft.SmtpMail` (no explicit `PackageId`, so it defaults to `AssemblyName`)
 - **Root namespace:** `Light.Smtp` — the interface, both senders, and the options classes all live directly under `Light.Smtp` (source files sit under `Smtp/`); DI extensions live under `Light.Extensions.DependencyInjection`
 - **Target framework:** netstandard2.1
-- **Dependencies:** `MailKit` (4.18.0), `MimeKit` (4.18.0), `Microsoft.Extensions.DependencyInjection.Abstractions`. No project references — the package no longer depends on a shared `Mail.Contracts` DTO project; `ISmtpMailSender.SendAsync` takes plain primitive parameters directly.
+- **Dependencies:** `MailKit` (5.0.0, which brings in `MimeKit.Core`), `Microsoft.Extensions.DependencyInjection.Abstractions`. No project references — the package no longer depends on a shared `Mail.Contracts` DTO project; `ISmtpMailSender.SendAsync` takes plain primitive parameters directly.
 
 ## What's in this package
 
@@ -145,7 +145,13 @@ await smtpClient.SendAsync(
 
 ## Breaking / behavior changes
 
-### Unreleased
+### 2.1.0
+
+- The package no longer references the `MimeKit` meta package, so it no longer brings in `MimeKit.Cryptography` (S/MIME, PGP) or `BouncyCastle.Cryptography`. Applications that relied on getting these through this package must reference `MimeKit` (or `MimeKit.Cryptography`) directly.
+- `MailKit` and `MimeKit` moved from 4.x to **5.0.0**, a major release. `ISmtpMailSender` is unchanged, and MailKit still throws by default when the server rejects a recipient. Applications that also call MailKit directly should read the [MailKit porting guide](https://github.com/jstedfast/MailKit/blob/master/PortingGuide.md) (for example, `SendAsync` now returns a `SendResult`).
+- The package requires `Microsoft.Extensions.DependencyInjection.Abstractions` 11.0.0 or later.
+
+### 2.0.2
 
 - **Startup validation:** `AddSmtpMail`/`AddSmtpMailKit` throw `ArgumentNullException` for a null options callback and `ArgumentException` at registration when `Host` is empty or `Port` is outside 1-65535 (previously the failure surfaced on the first send).
 - `SmtpMailKitSender` TLS mapping changed: `UseSsl = true` now means `SslOnConnect` only on port 465 and `StartTls` (TLS required) on any other port (previously `SslOnConnect` on every port); `UseSsl = false` stays `StartTlsWhenAvailable`. The new `SecureSocketOptions` option (sender and `SmtpMailKitOptions`) overrides the mapping.

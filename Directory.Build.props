@@ -1,10 +1,7 @@
   <Project>
 	<PropertyGroup>
-		<AspnetVersion>10.*</AspnetVersion>
+		<AspnetVersion>11.*</AspnetVersion>
 	</PropertyGroup>
-	<ItemGroup Condition="'$(ExcludeSourceLink)' != 'true'">
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.*" PrivateAssets="All" />
-	</ItemGroup>
 	<ItemGroup>
 		<None Include="..\..\..\..\icon.png" Pack="true" Visible="false" PackagePath="\" />
 	</ItemGroup>

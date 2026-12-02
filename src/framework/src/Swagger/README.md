@@ -11,8 +11,10 @@ This is a leaf project — it has no `ProjectReference` to other projects in the
 ## Dependencies
 
 - `Asp.Versioning.Mvc.ApiExplorer` (`10.*`)
-- `Swashbuckle.AspNetCore.SwaggerGen` (`10.*`)
-- `Swashbuckle.AspNetCore.SwaggerUI` (`10.*`)
+- `Swashbuckle.AspNetCore.SwaggerGen` (`11.*`)
+- `Swashbuckle.AspNetCore.SwaggerUI` (`11.*`)
+
+Swashbuckle 11 builds on Microsoft.OpenApi 3.x. If your application has its own Swashbuckle filters, check them when upgrading: some OpenAPI model members changed type (for example, `OpenApiRequestBody.Content` is now a dictionary of `IOpenApiMediaType`).
 
 ## Installation
 

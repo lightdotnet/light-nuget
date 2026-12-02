@@ -181,7 +181,7 @@ public class ElasticsearchDailyIndexSinkTests
         var stock = JsonDocument.Parse(Elastic.CommonSchema.Elasticsearch.IndexTemplates
             .GetIndexTemplateForElasticsearchComposable("x-*")).RootElement;
 
-        Assert.That(ElasticsearchDailyIndexSink.DailyEcsIndexChannel.FallbackPriority,
-            Is.GreaterThan(stock.GetProperty("priority").GetInt64()));
+        Assert.That(stock.GetProperty("priority").GetInt64(),
+            Is.LessThan(ElasticsearchDailyIndexSink.DailyEcsIndexChannel.FallbackPriority));
     }
 }

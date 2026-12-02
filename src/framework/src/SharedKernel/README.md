@@ -2,7 +2,7 @@
 
 # Lightsoft.SharedKernel
 
-Root namespace: `Light` · Package/assembly: `Lightsoft.SharedKernel` · Target: `net10.0`
+Root namespace: `Light` · Package/assembly: `Lightsoft.SharedKernel` · Target: `net11.0`
 
 Small, dependency-light building blocks meant to be reused across independent downstream
 solutions: DDD-ish entity/value-object base types, a string ID generator, a set of typed

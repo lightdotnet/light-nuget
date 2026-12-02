@@ -4,7 +4,7 @@
 
 NuGet package ID: **`Lightsoft.AspNetCore.Extensions`** (see `WebHost.csproj`; the `.csproj` file itself
 is still named `WebHost.csproj` and the project folder is `WebHost`, but the assembly/package name is
-`Lightsoft.AspNetCore.Extensions`). Version `2.0.2-preview.1` at the time of writing (`<Version>$(WebHostVersion)</Version>`, which tracks `$(NugetVersion)` in `src/framework/Directory.Build.props`).
+`Lightsoft.AspNetCore.Extensions`). Version `2.1.0` at the time of writing (`<Version>$(WebHostVersion)</Version>`, which tracks `$(NugetVersion)` in `src/framework/Directory.Build.props`).
 
 This is the largest and most complex project in the `Framework` solution (`src/framework/Framework.slnx`),
 and the only one with an internal `ProjectReference` to another project in the solution
@@ -13,7 +13,8 @@ and the only one with an internal `ProjectReference` to another project in the s
 
 Per the [main README](https://github.com/lightdotnet/light-nuget#readme), this is the "Default Hosting config"
 package: JWT auth setup, request logging middleware, exception handling, JSON ordering converters, MVC
-conventions/base controllers, and config-file loading helpers for a typical ASP.NET Core host.
+conventions/base controllers, [Minimal API result helpers](#minimal-api), and config-file loading helpers for
+a typical ASP.NET Core host.
 
 ## JWT authentication
 
@@ -153,6 +154,8 @@ Namespace: `Light.Extensions.Json`. `MvcBuilderExtensions.AddDefaultJsonOptions(
 case-insensitive property matching, a `JsonStringEnumConverter`, and **base-class-first property ordering**
 via a contract-resolver modifier: it wraps the existing `TypeInfoResolver` (or a new
 `DefaultJsonTypeInfoResolver`) with `.WithAddedModifier(JsonPropertyOrderModifiers.BaseFirst)`.
+`HttpJsonServiceCollectionExtensions.AddDefaultHttpJsonOptions()` applies the same settings to
+[Minimal APIs](#minimal-api).
 
 `JsonPropertyOrderModifiers` (static, `Action<JsonTypeInfo>` modifiers):
 
@@ -217,6 +220,135 @@ public class OrdersController : ApiControllerBase
     public IActionResult Get(Guid id) => Ok(order);
 }
 ```
+
+## Minimal API
+
+Minimal APIs can return the same `Result` envelope as `ApiControllerBase`. They don't use controllers, so
+the support is a response type plus helpers instead of a base class.
+
+### Setup
+
+```csharp
+using Light.AspNetCore.Http;               // ApiResults, ApiResult
+using Light.Contracts;                     // Result, Result<T>
+using Light.Extensions.DependencyInjection; // AddDefaultHttpJsonOptions
+
+builder.Services.AddDefaultHttpJsonOptions();
+```
+
+`AddDefaultHttpJsonOptions()` applies the same JSON settings as `AddDefaultJsonOptions()` (see
+[JSON property ordering](#json-property-ordering)). MVC and Minimal APIs keep **separate** JSON options, so an
+app that uses both must call both:
+
+```csharp
+builder.Services.AddControllers().AddDefaultJsonOptions(); // controllers
+builder.Services.AddDefaultHttpJsonOptions();              // Minimal APIs
+```
+
+### Returning results
+
+Namespace: `Light.AspNetCore.Http`.
+
+| Controller | Minimal API |
+|---|---|
+| `Ok()` | `ApiResults.Ok()` |
+| `Ok(data)` | `ApiResults.Ok(data)` |
+| `result.ToActionResult()` | `result.ToApiResult()` |
+
+All three return an `ApiResult`, which:
+
+- takes the HTTP status code from the result code (`ToHttpStatusCode()`);
+- sets `RequestId` to `HttpContext.TraceIdentifier` when the response is written, so the handler doesn't need
+  an `HttpContext` parameter. This applies to `ToApiResult()` too, unlike `ToActionResult()`;
+- exposes `Value` and `StatusCode`, which endpoint filters and unit tests can read.
+
+As with `ApiControllerBase`, `ApiResults.Ok(data)` returns a `ResultBase` argument as-is instead of wrapping it
+again, so a failed result keeps its own status code. When you already have a result, `result.ToApiResult()`
+reads better than `ApiResults.Ok(result)`.
+
+```csharp
+var products = app.MapGroup("api/products").WithTags("Products");
+
+products.MapGet("{id}", async (Guid id, IProductService service) =>
+        ApiResults.Ok(await service.GetAsync(id)))
+    .Produces<Result<ProductDto>>();
+
+products.MapDelete("{id}", async (Guid id, IProductService service) =>
+    {
+        Result result = await service.DeleteAsync(id);
+        return result.ToApiResult();
+    })
+    .Produces<Result>();
+```
+
+Both `Light.Contracts` and `Microsoft.AspNetCore.Http` declare an `IResult`. If a file imports both and you
+need to name the interface, use an alias:
+
+```csharp
+using HttpResult = Microsoft.AspNetCore.Http.IResult;
+```
+
+With the `Modularity` package, endpoints can be registered per module by overriding
+`AppModule.Map(IEndpointRouteBuilder)` and calling `app.MapModuleEndpoints(assemblies)`.
+
+```csharp
+public class ProductModule : AppModule
+{
+    public override void Map(IEndpointRouteBuilder endpoints)
+    {
+        var products = endpoints.MapGroup("api/products");
+
+        products.MapGet("ping", () => ApiResults.Ok());
+    }
+}
+```
+
+### Validation
+
+`AddMinimalApiValidationHandler()` (`Light.Extensions.DependencyInjection`) is the Minimal API counterpart of
+`AddInvalidModelStateHandler()`. It **doesn't enable validation** by itself: also call ASP.NET Core's
+`AddValidation()` in the application. Its source generator only sees the endpoints of the project that calls
+it, so this package can't call it for you.
+
+```csharp
+builder.Services.AddValidation();                 // ASP.NET Core: validate DataAnnotations
+builder.Services.AddMinimalApiValidationHandler(); // respond with the Result envelope
+```
+
+Instead of `HttpValidationProblemDetails`, the response is a `Result` with `Code = ResultCode.BadRequest`,
+HTTP 400, `RequestId`, and the errors in the same `Model_prop: err1,err2|...` format as for controllers:
+
+```json
+{ "message": "Name: The Name field is required.|Lines[0].Quantity: The field Quantity must be between 1 and 5." }
+```
+
+(Only `message` is shown. Don't rely on the order of the errors.)
+
+How it works: it calls `AddProblemDetails()` and puts an `IProblemDetailsWriter` ahead of the others, so it
+doesn't matter whether `AddProblemDetails()` or `AddGlobalExceptionHandler()` was called before or after.
+
+It converts every `HttpValidationProblemDetails` with status 400 that is written through
+`IProblemDetailsService` for a non-controller endpoint. That includes a
+`TypedResults.ValidationProblem(...)` returned by your own handler. These keep their normal response:
+
+- other problem details, e.g. `Results.Problem(...)`;
+- validation problems with another status code, e.g. 422;
+- controllers (use `AddInvalidModelStateHandler()` for them).
+
+**Binding errors:** outside the Development environment, a malformed JSON body on a validated endpoint is
+converted too (the error key is `$`). In Development, ASP.NET Core by default throws
+`BadHttpRequestException` for binding failures (`RouteHandlerOptions.ThrowOnBadRequest`), so those don't go
+through this handler.
+
+### Differences from controllers
+
+- **Routes:** there is no `api/[controller]` template and `AddLowercaseControllers()` has no effect. Write
+  each route in `MapGroup`/`Map*`.
+- **OpenAPI:** `ApiResult` adds no response metadata. Declare the response type with `.Produces<T>()`.
+- **Validation:** `AddInvalidModelStateHandler()` only applies to controllers; see [Validation](#validation).
+- **API versioning:** `VersionedApiController` only applies to controllers, and this package has no Minimal API
+  versioning helper. Using `AddApiVersion()` with Minimal APIs has not been tested.
+- **Exception handling:** no change — see [Exception handling](#exception-handling).
 
 ## Trace ID middleware
 

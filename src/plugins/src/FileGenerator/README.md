@@ -7,7 +7,7 @@ CSV and Excel read/write helpers behind two small service interfaces — `ICsvSe
 - **NuGet package id / assembly name:** `Lightsoft.FileGenerator` (no explicit `PackageId`, so it defaults to `AssemblyName`)
 - **Root namespace:** `Light` — types live under `Light.File.Csv` and `Light.File.Excel`
 - **Target framework:** netstandard2.1
-- **Dependencies:** `ClosedXML` (`0.*`), `CsvHelper` (`33.*`). No dependency on `Microsoft.Extensions.DependencyInjection.Abstractions`. No `ProjectReference`s — this is a leaf project.
+- **Dependencies:** `ClosedXML` (`0.*`), `CsvHelper` (`33.*`; kept on 33.x because 34.x replaces the API this package uses, including the public `InjectionOptions` type). No dependency on `Microsoft.Extensions.DependencyInjection.Abstractions`. No `ProjectReference`s — this is a leaf project.
 
 ## What's in this package
 
@@ -76,6 +76,7 @@ public class CsvController(ICsvService csvService) : ControllerBase
 ## `IExcelService` / `ExcelService`
 
 - `Export(params (object Data, string? SheetName)[] sheets)` — one sheet per tuple. A `DataTable` is written with `InsertTable(dt, true)`; any other `IEnumerable` is written the same way via ClosedXML's object-table insertion; a single non-enumerable object is wrapped as a one-row sheet (`new object[] { data }`) before insertion. Sheets without an explicit name get `"sheet{n}"`. All used columns are auto-fit to their contents before the workbook is returned as a stream.
+- **Large exports:** a sheet holds at most 1,000,000 data rows. Additional rows from a `DataTable` or an `IEnumerable<T>` continue in extra sheets named `"name (2)"`, `"name (3)"`, ... (the base name is shortened when needed to stay within Excel's 31-character limit). A non-generic collection such as `ArrayList` is not supported.
 - `ReadAsDataTable(Stream streamData, string? sheetName = null)` — reads the first row as column headers and every subsequent used row into a `DataTable`; every cell value is captured via `.ToString()`, so all `DataTable` values come back as `string`.
 - `ReadAs<T>(Stream streamData, string? sheetName = null, ColumnOptions<T>? options = null)` — maps each row to a new `T` (via `Activator.CreateInstance`, so `T` needs a public parameterless constructor), matching columns to public settable properties by name unless overridden with `ColumnOptions<T>.SetColumn` (read-only properties are skipped; if a header text is duplicated the first column wins, same as `ReadAsObjects`). Values are converted from the cell's typed value (number/date/boolean/text) to the property type — including nullable types, `decimal`, `double`, `int`/`long`, enums, `DateTime`/`DateTimeOffset`, `Guid` — using `CultureInfo.InvariantCulture` for text cells. Blank cells leave non-nullable value-type properties at their default and set nullable ones to `null`; a fractional number mapped to an integral (or enum) property throws `FormatException` naming the cell (e.g. `3.7` into `int`), instead of silently rounding. A value outside the target range (e.g. `300` into `byte`, `3e10` into `int`) throws `OverflowException`, and any other value that can't be converted (bad text, a time cell into `int`, ...) throws `FormatException`; both name the cell and wrap the original exception (previously raw `OverflowException`/`InvalidCastException`/`ArgumentException` without the cell address). Date and numeric (OADate) cells mapped to `DateTimeOffset` keep their wall-clock value with the machine's local offset (`new DateTimeOffset(dateTime)`). Time cells map to `TimeSpan`, or to `double`/`decimal`/`float` as Excel's fraction of a day; `object` properties get the text. If `sheetName` is supplied but not present in the workbook, this returns an **empty** sequence rather than throwing.
 - `ReadAsObjects(Stream streamData, string? sheetName = null)` — maps each row to a loose `Dictionary<string, object>` using the cell's typed value: integral numbers → `long`, fractional numbers → `double`, date cells → `DateTime`, boolean cells → `bool`, everything else via `.ToString()`. If a header text is duplicated, the first column wins (later columns with the same header are ignored), consistent with `ReadAs<T>`; previously the last one silently overwrote it.
@@ -143,7 +144,11 @@ services.AddTransient<ICsvService>(_ => new CsvService { InjectionOptions = Inje
 
 ## Breaking / behavior changes
 
-### Unreleased
+### 2.1.0
+
+- `Export` splits data above 1,000,000 rows into additional sheets instead of failing with "Data would write out of the sheet."
+
+### 2.0.2
 
 General:
 

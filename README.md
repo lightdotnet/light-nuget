@@ -6,6 +6,24 @@
 ## About
 This solution contains Light .NET projects publish to NuGet.org
 
+## Requirements
+
+Building this repository requires the **.NET 11 SDK**.
+
+| Target | Packages |
+|---|---|
+| `net11.0` | SharedKernel, AspNetCore.Modularity, AspNetCore.Authorization, AspNetCore.Swagger, AspNetCore.Extensions, Caching, EntityFrameworkCore, ActiveDirectory |
+| `netstandard2.1` | Extensions, Specification, FileGenerator, Graph, Serilog, SmtpMail, EventBus.MassTransit.RabbitMQ |
+| `netstandard2.0` | EventBus |
+
+Source Link is provided by the .NET SDK, so no `Microsoft.SourceLink.*` package reference is needed (this applies to the Framework, Plugins and EventBus solutions).
+
+### Upgrading to .NET 11
+
+- Applications on .NET 10 or earlier cannot use the `net11.0` packages built from this source.
+- With SQL Server, EF Core 11 defaults to compatibility level 160 (SQL Server 2022), so set the level explicitly for older servers. Microsoft Entra ID authentication needs the `Microsoft.Data.SqlClient.Extensions.Azure` package. See [EF Core 11 breaking changes](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/breaking-changes).
+- `IHost.RunAsync` and `IHost.StopAsync` now throw when a `BackgroundService` fails. See [.NET 11 breaking changes](https://learn.microsoft.com/en-us/dotnet/core/compatibility/11).
+
 ## Packages
 
 ### EventBus
@@ -32,6 +50,3 @@ This solution contains Light .NET projects publish to NuGet.org
 - [Lightsoft.Serilog](src/plugins/src/Serilog/README.md) — Serilog wiring for ASP.NET Core Generic Host apps (console/file/Elasticsearch sinks, enrichers)
 - [Lightsoft.SmtpMail](src/plugins/src/SmtpMail/README.md) — SMTP email senders (`SmtpClient` + MailKit) behind a shared `ISmtpMailSender` contract
 
-### Blazor
-
-- [Blazor Extra Components](src/blazor/README.md) — Reusable Blazor components (early stage)
